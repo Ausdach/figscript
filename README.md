@@ -55,8 +55,14 @@ marker (tau, 0.632) "63 % after one τ"
 https://figscript.ausdach.workers.dev/mcp
 ```
 
-#### VS Code (GitHub Copilot, 1.109+)
-Add to `.vscode/mcp.json` (or run **MCP: Open User Configuration**):
+#### GitHub Copilot Plugin (VS Code & Copilot CLI)
+This repo is an installable GitHub Copilot plugin ([`.github/plugin/plugin.json`](.github/plugin/plugin.json), [`.mcp.json`](.mcp.json), and [`skills/figscript/SKILL.md`](skills/figscript/SKILL.md))—zero local install required:
+
+```sh
+copilot plugin install Ausdach/figscript
+```
+
+Or add the remote MCP server manually in VS Code (1.109+) via `.vscode/mcp.json` (or **MCP: Open User Configuration**):
 
 ```json
 {
@@ -69,8 +75,8 @@ Add to `.vscode/mcp.json` (or run **MCP: Open User Configuration**):
 }
 ```
 
-#### Antigravity Plugin (Skill + Remote MCP)
-This repo includes a ready-to-install plugin bundle under [`plugin/`](plugin/) that pairs the **figscript syntax skill** with the **remote MCP server** so agents write valid `.fig` figures on the first try. Copy `plugin/` to `~/.gemini/config/plugins/figscript/` (or `%USERPROFILE%\.gemini\config\plugins\figscript\` on Windows).
+#### Antigravity Plugin (Skill + Rules + Remote MCP)
+The [`plugin/`](plugin/) directory bundles the same skill, agent rules, and hosted MCP server for Antigravity. Copy `plugin/` to `~/.gemini/config/plugins/figscript/` (or `%USERPROFILE%\.gemini\config\plugins\figscript\` on Windows).
 
 #### Offline / Local stdio MCP
 Prefer everything offline? Build the repo (`npm ci && npm run build`) and point `.vscode/mcp.json` at `dist/mcp.mjs`:

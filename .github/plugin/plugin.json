@@ -1,0 +1,15 @@
+{
+  "name": "figscript",
+  "version": "0.1.0",
+  "description": "Text-to-SVG engineering figures: waveforms, timing diagrams, Bode/function plots, phasors, and block diagrams via skill and hosted MCP App.",
+  "author": {
+    "name": "Islam Abdelwahab",
+    "url": "https://github.com/Ausdach"
+  },
+  "homepage": "https://figscript.ausdach.workers.dev/",
+  "repository": "https://github.com/Ausdach/figscript",
+  "license": "MIT",
+  "keywords": ["figscript", "svg", "waveforms", "timing-diagram", "bode", "phasor", "diagrams", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}
