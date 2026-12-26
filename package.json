@@ -4,7 +4,7 @@
   "description": "Text to SVG figures: waveforms, timing diagrams, plots, phasors and block diagrams. With an MCP App for GitHub Copilot.",
   "type": "module",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=20"
   },
@@ -29,6 +29,7 @@
     "docs",
     "examples",
     "copilot",
+    "LICENSE",
     "THIRD_PARTY_LICENSES.txt"
   ],
   "scripts": {

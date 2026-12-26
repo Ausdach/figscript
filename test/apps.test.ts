@@ -92,6 +92,35 @@ describe('HTTP server', () => {
   it('handles many requests at once', async () => expect((await Promise.all(Array.from({ length: 40 }, () => post(GOOD)))).every((r) => r.status === 200)).toBe(true));
 });
 
+describe('Cloudflare Worker', () => {
+  const call = async (path: string, init?: RequestInit) => {
+    const mod = await import(resolve('dist/worker.mjs')) as { default: { fetch(r: Request): Promise<Response> } };
+    return mod.default.fetch(new Request(`https://figscript.example${path}`, init));
+  };
+  it('serves the playground, script, health, and SVG API', async () => {
+    expect((await call('/')).status).toBe(200);
+    expect((await call('/figscript.min.js')).status).toBe(200);
+    expect(await (await call('/health')).text()).toBe('ok');
+    expect((await call('/svg', { method: 'OPTIONS' })).status).toBe(204);
+    const post = await call('/svg?theme=dark&background=transparent', { method: 'POST', body: GOOD });
+    expect(post.status).toBe(200);
+    expect(post.headers.get('content-type')).toContain('image/svg+xml');
+    expect(wellFormed(await post.text())).toBe(true);
+    const get = await call(`/svg?code=${encodeURIComponent(GOOD)}`);
+    expect(get.status).toBe(200);
+    expect(get.headers.get('cache-control')).toContain('max-age=');
+  });
+  it('returns proper errors for bad input, size limit, and unknown routes', async () => {
+    const bad = await call('/svg', { method: 'POST', body: BAD });
+    expect(bad.status).toBe(422);
+    expect((await bad.json()).issues).toHaveLength(2);
+    expect((await call('/svg', { method: 'POST', body: 'x'.repeat(250_000) })).status).toBe(413);
+    expect((await call('/svg')).status).toBe(400);
+    expect((await call('/', { method: 'DELETE' })).status).toBe(405);
+    expect((await call('/nope')).status).toBe(404);
+  });
+});
+
 describe('MCP server for Copilot', () => {
   const client = new Client({ name: 'test', version: '1' });
   beforeAll(() => client.connect(new StdioClientTransport({ command: process.execPath, args: [resolve('dist/mcp.mjs')], cwd: dir })));
