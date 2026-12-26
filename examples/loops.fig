@@ -1,0 +1,9 @@
+figure "Loops and data" size=900x420
+layout 1x2
+axes "Harmonics" x = 0..2 "t/T", y "Amplitude"
+for k = 1..5 step 2
+  plot sin(2*pi*k*x)/k "k = {k}"
+end
+axes "Lissajous" x "x", y "y" equal
+plot (sin(3*t), sin(2*t)) for t = 0..2*pi "3:2"
+marker (0, 0) "start"

@@ -1,0 +1,5 @@
+{
+  "servers": {
+    "figscript": { "type": "stdio", "command": "node", "args": ["C:/tools/figscript/dist/mcp.mjs"] }
+  }
+}

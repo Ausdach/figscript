@@ -1,0 +1,52 @@
+{
+  "name": "figscript",
+  "version": "0.1.0",
+  "description": "Text to SVG figures: waveforms, timing diagrams, plots, phasors and block diagrams. With an MCP App for GitHub Copilot.",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/figscript.cjs",
+  "module": "./dist/figscript.mjs",
+  "types": "./dist/types/core/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/core/index.d.ts",
+      "import": "./dist/figscript.mjs",
+      "require": "./dist/figscript.cjs"
+    },
+    "./browser": "./dist/figscript.min.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "figscript": "dist/cli.mjs",
+    "figscript-mcp": "dist/mcp.mjs"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "examples",
+    "copilot",
+    "THIRD_PARTY_LICENSES.txt"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.test.json",
+    "build": "node scripts/build.mjs && tsc",
+    "test": "npm run typecheck && npm run build && vitest run",
+    "examples": "npm run build && node scripts/sheet.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/core": "^2.6.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

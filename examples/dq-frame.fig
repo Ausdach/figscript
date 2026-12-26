@@ -1,0 +1,10 @@
+figure "Rotating (d, q) Frame vs. Stationary (1, 2, 3) Phase Axes" size=760x620
+phasor zero=up
+axis a1 "Axis 1 (0°)" at 0 color=blue
+axis a2 "Axis 2 (+120°)" at 120 color=green
+axis a3 "Axis 3 (+240°)" at 240 color=orange
+frame d, q at 40 "d-axis (at φ)", "q-axis (at φ+90°)" color=violet
+vector x = (0.8, 0.4) in d, q "x = (x_d, x_q)" color=red components
+project x onto a1 "x_1" color=blue
+angle 0 -> 40 "φ" r=0.6
+note "Constant (x_d, x_q) in rotating frame\n→ 3 sine waves as φ spins at ω"

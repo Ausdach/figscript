@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>figscript editor</title>
+<style>
+:root { color-scheme: light dark; --bg: #fff; --ink: #191919; --muted: #666; --line: #d8d8d8; --field: #f7f7f7; --bad: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #191919; --ink: #efefef; --muted: #a6a6a6; --line: #3a3a3a; --field: #222; --bad: #f2938c; } }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: grid; grid-template: auto 1fr / minmax(300px, 40%) 1fr; font: 14px system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+header { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 15px; margin: 0 auto 0 0; }
+button, select { font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+.left { display: grid; grid-template-rows: 1fr auto; border-right: 1px solid var(--line); min-height: 0; }
+textarea { width: 100%; height: 100%; border: 0; resize: none; padding: 14px; font: 13px/1.55 ui-monospace, Consolas, monospace; background: var(--field); color: var(--ink); }
+#issues { margin: 0; padding: 10px 14px; color: var(--bad); white-space: pre-wrap; max-height: 30vh; overflow: auto; border-top: 1px solid var(--line); font-size: 13px; }
+#issues:empty { display: none; }
+#out { overflow: auto; padding: 14px; }
+@media (max-width: 760px) { body { grid-template: auto 45vh 1fr / 1fr; height: auto; min-height: 100vh; } .left { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header><h1>figscript</h1><select id="example" aria-label="Load an example"></select><button id="save">Save SVG</button></header>
+<div class="left"><textarea id="code" spellcheck="false" aria-label="Figure text"></textarea><pre id="issues" role="status"></pre></div>
+<main id="out"></main>
+<script src="/figscript.min.js" data-manual></script>
+<script>
+const examples = /*EXAMPLES*/{};
+const $ = (id) => document.getElementById(id), code = $('code'), dark = matchMedia('(prefers-color-scheme: dark)');
+for (const n of Object.keys(examples)) $('example').add(new Option(n));
+const update = () => {
+  const issues = figscript.check(code.value);
+  $('issues').textContent = issues.map((i) => `Line ${i.line}: ${i.message}${i.hint ? ` (${i.hint})` : ''}`).join('\n');
+  // Keep the last good figure visible while the text has a mistake.
+  if (!issues.length) figscript.draw($('out'), code.value, { theme: dark.matches ? 'dark' : 'light' });
+};
+let timer;
+code.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 150); });
+dark.addEventListener('change', update);
+$('example').addEventListener('change', (e) => { code.value = examples[e.target.value]; update(); });
+$('save').addEventListener('click', () => {
+  if (figscript.check(code.value).length) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([figscript.render(code.value)], { type: 'image/svg+xml' }));
+  a.download = 'figure.svg';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+code.value = Object.values(examples)[0] ?? '';
+update();
+</script>
+</body>
+</html>

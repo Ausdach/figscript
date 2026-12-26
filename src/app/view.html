@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure</title>
+<style>
+:root { color-scheme: light; --ink: #191919; --muted: #666; --line: #d8d8d8; --bad: #b3261e; }
+:root[data-theme="dark"] { color-scheme: dark; --ink: #efefef; --muted: #a6a6a6; --line: #444; --bad: #f2938c; }
+body { margin: 0; background: transparent; color: var(--ink); font: 13px system-ui, sans-serif; }
+#fig svg { display: block; margin: 0 auto; }
+#bar { display: flex; gap: 6px; padding: 4px 8px 8px; align-items: center; }
+#bar[hidden] { display: none; }
+button { font: inherit; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 5px; padding: 3px 9px; cursor: pointer; }
+button:hover { color: var(--ink); }
+#status { color: var(--muted); }
+#issues { color: var(--bad); white-space: pre-wrap; margin: 0; padding: 10px 12px; font: inherit; }
+#issues:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="fig"></div>
+<pre id="issues" role="status"></pre>
+<div id="bar" hidden><button id="svg">Copy SVG</button><button id="text">Copy text</button><button id="save" hidden>Save SVG</button><span id="status" role="status"></span></div>
+<script type="module">/*VIEW*/</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+figure "RC charging" size=720x420
+let tau = 1
+axes x = 0..5 "t/τ", y = 0..1.1 "V / V_{in}"
+plot 1 - exp(-x/tau) "V_c"
+hline 0.632
+marker (tau, 0.632) "63 % after one τ"

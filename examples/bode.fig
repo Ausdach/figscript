@@ -1,0 +1,9 @@
+figure "First-order low-pass, f_c = 1 kHz" size=760x600
+angles deg
+let fc = 1000
+axes f = 10..100000 log, y = -45..5 step 10 "Gain (dB)"
+plot -10*log10(1 + (f/fc)^2) "Gain"
+marker (fc, -3.01) "−3 dB at f_c"
+axes f = 10..100000 log "Frequency (Hz)", y = -95..5 step 45 "Phase (°)"
+plot -atan(f/fc) "Phase" color=orange
+vline fc

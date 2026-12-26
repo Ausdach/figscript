@@ -1,0 +1,10 @@
+canvas "Current control loop" x = 0..15, y = 0..5
+rect (3.2, 2) -> (5.8, 4) "PI\ncontroller" fill=blue
+rect (7.6, 2) -> (10.2, 4) "Inverter" fill=blue
+rect (12, 2) -> (14.6, 4) "Motor" fill=green
+circle (1.9, 3) r=0.35 "Σ"
+arrow (0.2, 3) -> (1.55, 3) "i*"
+arrow (2.25, 3) -> (3.2, 3) "e"
+arrow (5.8, 3) -> (7.6, 3) "u_{dq}"
+arrow (10.2, 3) -> (12, 3) "u_{abc}"
+arrow (13.3, 2) -> (13.3, 0.8) -> (1.9, 0.8) -> (1.9, 2.65) "i (measured)"

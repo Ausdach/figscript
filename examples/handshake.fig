@@ -1,0 +1,13 @@
+timing "Request / acknowledge" period=10 unit=ns
+signal clk "P........."
+signal req "01....0..." nodes ".a....b..."
+signal ack "0..1....0." nodes "...c....d."
+signal data "x..3.4.|.x" ["head", "tail"]
+section "Asynchronous"
+signal irq 0:0 1.3:1 6.7:0
+signal bus 0:z 2.5:"0xA5" 5.2:x 7:z
+edge a ~> c "t_{ack}"
+edge b ~> d "t_{rel}"
+edge irq@1.3 -> bus@2.5 "latency" color=blue
+span a -> c "20 ns"
+span irq@1.3 -> irq@6.7 "pulse width"

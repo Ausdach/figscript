@@ -1,0 +1,8 @@
+figure size=900x360
+layout 1x2
+axes "Cycle time by task" x "Task", y "ms"
+bar ["10 ms", "20 ms", "100 ms"], [3.1, 6.4, 22] "Average"
+bar ["10 ms", "20 ms", "100 ms"], [4.8, 9.7, 41] "Worst case"
+axes "ADC transfer" x = 0..5 "Input (V)", y "Counts"
+scatter [0.5, 1.2, 2.1, 2.9, 3.8, 4.6], [110, 240, 435, 590, 780, 940] "Measured"
+plot 204.8*x "Ideal" color=gray dashed

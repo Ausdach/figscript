@@ -1,0 +1,10 @@
+figure "Center-aligned PWM" size=860x640
+let duty = 0.6, T = 50
+axes "Carrier and duty" t = 0..150, y = 0..1.1 "Counter"
+let carrier(t) = abs(2*mod(t/T + 0.5, 1) - 1)
+plot carrier(t) "Carrier" color=blue
+hline duty "duty = {duty}" color=red
+axes "Gate signal" t = 0..150 "t (µs)", g = -0.2..1.4 ticks [0, 1]
+plot gate = carrier(t) < duty ? 1 : 0 "Gate" color=orange
+fill gate color=orange
+span 35 -> 65 at 1.2 "T_{on} = {duty*T} µs"
