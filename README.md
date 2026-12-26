@@ -1,6 +1,12 @@
 # figscript
 
-Text in, SVG figure out. Like Mermaid, but for engineering figures: waveforms, timing diagrams, function plots, data charts, phasors and block diagrams.
+**Text in, crisp engineering SVG out.**  
+Like Mermaid—but built for electrical, control, and systems engineering: **waveforms, timing diagrams, function plots, Bode plots, phasor / `dq` frames, data charts, and block diagrams.**
+
+[![Live Playground](https://img.shields.io/badge/Playground-Try%20Live-257de0)](https://figscript.ausdach.workers.dev/)
+[![GitHub Pages](https://img.shields.io/badge/Mirror-GitHub%20Pages-181717)](https://ausdach.github.io/figscript/)
+[![Remote MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-7c3aed)](https://figscript.ausdach.workers.dev/mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ```figscript
 figure "RC charging" size=720x420
@@ -10,97 +16,129 @@ plot 1 - exp(-x/tau) "V_c"
 marker (tau, 0.632) "63 % after one τ"
 ```
 
-The language is described in [docs/syntax.md](docs/syntax.md); [examples](examples) has complete figures.
+![RC charging curve rendered by figscript](docs/images/rc-charging.svg)
 
-## What is in the box
+**[Open Live Editor →](https://figscript.ausdach.workers.dev/)** · **[Full Syntax Guide](docs/syntax.md)** · **[More Examples](examples/)**
 
-| File | Use |
-|---|---|
-| `dist/mcp.mjs` | MCP server that shows figures inline in GitHub Copilot Chat |
-| `dist/figscript.min.js` | One script tag for web pages |
-| `dist/cli.mjs` | Command line and HTTP server with a live editor |
-| `dist/figscript.mjs`, `dist/figscript.cjs` | Library for Node.js and bundlers, with types |
+---
 
-Each file works on its own. Nothing is downloaded at run time. The command line and the MCP server need Node.js 20 or later.
+## Gallery
 
-## GitHub Copilot in VS Code
+| Digital Timing & Handshakes ([`handshake.fig`](examples/handshake.fig)) | Rotating `d-q` Phasor Frame ([`dq-frame.fig`](examples/dq-frame.fig)) |
+| :---: | :---: |
+| ![Timing diagram](docs/images/handshake.svg) | ![dq-frame phasor diagram](docs/images/dq-frame.svg) |
 
-You need VS Code 1.109 or later.
+| Three-Phase Waveforms ([`three-phase.fig`](examples/three-phase.fig)) | Bode Plot ([`bode.fig`](examples/bode.fig)) |
+| :---: | :---: |
+| ![Three-phase waveforms](docs/images/three-phase.svg) | ![Bode plot](docs/images/bode.svg) |
 
-1. Put this folder somewhere permanent, for example `C:/tools/figscript`.
-2. Create `.vscode/mcp.json` in your project (a copy is in `copilot/mcp.json`) and set the path:
+### Control Block Diagram ([`block-diagram.fig`](examples/block-diagram.fig))
 
-   ```json
-   {
-     "servers": {
-       "figscript": { "type": "stdio", "command": "node", "args": ["C:/tools/figscript/dist/mcp.mjs"] }
-     }
-   }
-   ```
+![Current control loop block diagram](docs/images/block-diagram.svg)
 
-   For all projects, run **MCP: Open User Configuration** from the Command Palette and add the same entry.
-3. Start the server with the **Start** link above the entry, and trust it when VS Code asks.
-4. Optional: copy the text of `copilot/copilot-instructions.md` into `.github/copilot-instructions.md`, so Copilot draws without being asked.
-5. In agent mode, try: *Draw an SPI transfer of 0xA5 with the chip select setup time marked.*
+---
 
-If Copilot writes a figure with a mistake, the tool returns the line, the reason and a suggestion, so it can correct itself.
+## Quick Start
 
-## Web page
+### 1. Try Online (No Install)
+- **Live Playground:** https://figscript.ausdach.workers.dev/ (mirror: https://ausdach.github.io/figscript/)
+- **Direct SVG API:**
+  - `GET https://figscript.ausdach.workers.dev/svg?code=axes%20x%20%3D%200..5%0Aplot%20sin(x)`
+  - `POST https://figscript.ausdach.workers.dev/svg` with the `.fig` text as the request body
+  - Optional query params: `?theme=dark|light` and `?background=transparent|#hex`
+
+### 2. AI Coding Agents (Remote MCP — Zero Install)
+
+`figscript` exposes a hosted **Streamable HTTP MCP server** (with inline MCP App rendering, `render_figure`, and `figure_syntax`) at:
+
+```text
+https://figscript.ausdach.workers.dev/mcp
+```
+
+#### VS Code (GitHub Copilot, 1.109+)
+Add to `.vscode/mcp.json` (or run **MCP: Open User Configuration**):
+
+```json
+{
+  "servers": {
+    "figscript": {
+      "type": "http",
+      "url": "https://figscript.ausdach.workers.dev/mcp"
+    }
+  }
+}
+```
+
+#### Antigravity Plugin (Skill + Remote MCP)
+This repo includes a ready-to-install plugin bundle under [`plugin/`](plugin/) that pairs the **figscript syntax skill** with the **remote MCP server** so agents write valid `.fig` figures on the first try. Copy `plugin/` to `~/.gemini/config/plugins/figscript/` (or `%USERPROFILE%\.gemini\config\plugins\figscript\` on Windows).
+
+#### Offline / Local stdio MCP
+Prefer everything offline? Build the repo (`npm ci && npm run build`) and point `.vscode/mcp.json` at `dist/mcp.mjs`:
+
+```json
+{
+  "servers": {
+    "figscript": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["C:/tools/figscript/dist/mcp.mjs"]
+    }
+  }
+}
+```
+
+Optionally copy [`copilot/copilot-instructions.md`](copilot/copilot-instructions.md) into `.github/copilot-instructions.md` so Copilot draws figures automatically when explaining signals, timing, or control loops.
+
+### 3. Embed in Any Web Page
 
 ```html
 <pre class="figscript">
 axes x = 0..6.28
 plot sin(x) "sine"
 </pre>
-<script src="figscript.min.js"></script>
+<script src="https://figscript.ausdach.workers.dev/figscript.min.js"></script>
 ```
 
-It draws every `.figscript` element, every `figscript` code block of a Markdown renderer, and every `<script type="text/figscript">`. For text added later, call `figscript.run()`. With `data-manual` on the script tag nothing starts by itself; use `figscript.draw(element, text, { theme: 'dark' })`.
+Automatically renders `.figscript` elements, `figscript` Markdown code blocks, and `<script type="text/figscript">` with interactive hover readouts. Use `data-manual` on the script tag to control rendering manually via `figscript.draw(el, text, { theme: 'dark' })`.
 
-## Command line
+### 4. Command Line & Local Server
 
 ```sh
 node dist/cli.mjs figure.fig              # writes figure.svg
-node dist/cli.mjs figure.fig -t dark -w   # dark theme, draw again on every change
-node dist/cli.mjs check docs/*.fig        # list mistakes only
+node dist/cli.mjs figure.fig -t dark -w   # dark theme, watch mode
+node dist/cli.mjs check docs/*.fig        # validate only
 node dist/cli.mjs serve                   # live editor at http://127.0.0.1:8375/
 ```
 
-After `npm install -g figscript-0.1.0.tgz` the commands are `figscript` and `figscript-mcp`.
-
-## HTTP server
-
-| Request | Answer |
-|---|---|
-| `POST /svg` with the figure text as body | SVG, or status 422 with `{"issues": [...]}` |
-| `GET /svg?code=...` | The same, for image links |
-| `GET /` | Live editor |
-
-Add `?theme=dark` or `?background=transparent` to either. The server accepts connections from your computer only, unless you pass `--host 0.0.0.0`. It has no login, so do that only in a trusted network.
-
-## Library
+### 5. JavaScript / TypeScript Library
 
 ```js
-import { render, check, FigError } from 'figscript';
+import { render, check } from 'figscript';
 
 const svg = render('axes x = 0..5\nplot x^2', { theme: 'light' });
 const issues = check('axes x = 0..5\nplto x'); // [{ line: 2, column: 1, message, hint }]
 ```
 
-## Development
+---
+
+## Development & Self-Hosting
 
 ```sh
-npm install
-npm test          # type check, build, all tests
-npm run examples  # draws examples/ into out/ (PNG needs rsvg-convert)
+npm ci
+npm test          # typecheck, build, and run vitest
+npm run examples  # render examples/ into out/
 ```
 
-The browser tests use an installed Chrome, Chromium or Edge (`CHROME_PATH` sets another one) and are skipped without it.
+- **Cloudflare Workers:** [`wrangler.toml`](wrangler.toml) + [`src/app/worker.ts`](src/app/worker.ts) bundle the playground, `/svg` API, and `/mcp` endpoint into a single edge-cached Worker. Deploy your own copy with `npx wrangler deploy`.
+- **GitHub Pages:** [`.github/workflows/pages.yml`](.github/workflows/pages.yml) automatically builds and deploys the static playground (`dist/pages/`) on every push to `main`.
+- **Architecture:** `src/core` holds the zero-dependency language & renderer (`lexer` → `expr` → `interpret` → `render` / `timing`, with `place` for automatic label placement).
 
-`src/core` holds the language and the renderer: `lexer` → `expr` → `interpret` (text to scene) → `render` and `timing` (scene to SVG), with `place` choosing free label positions. To add a command, add it to `commands` in `interpret.ts` and describe it in `docs/syntax.md`; a test checks that the guide names every command.
+## Known Limits
 
-## Known limits
+- No secondary y-axis, 3D plots, heatmaps, or pie charts.
+- Text widths are estimated from Arial; very different fonts may shift labels slightly.
+- Curves default to 800 samples; for high-frequency signals add `samples=5000`.
 
-- Charts have no second y axis, 3D, heatmaps or pie charts.
-- Text widths are estimated from Arial. With a very different font, labels can sit slightly off.
-- Formulas are drawn from 800 samples per curve. For fast signals add `samples=5000`.
+## License
+
+[MIT](LICENSE) — see [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt) for licenses of packages bundled in `dist/mcp.mjs`.

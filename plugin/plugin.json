@@ -1,0 +1,17 @@
+{
+  "name": "figscript",
+  "displayName": "figscript",
+  "description": "Text-to-SVG engineering figures: waveforms, timing diagrams, Bode/function plots, phasors, and block diagrams via skill and hosted MCP App.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Islam Abdelwahab",
+    "url": "https://github.com/Ausdach"
+  },
+  "homepage": "https://figscript.ausdach.workers.dev/",
+  "repository": "https://github.com/Ausdach/figscript",
+  "suggestedPrompts": [
+    "Draw an SPI transfer of 0xA5 with chip select setup time marked",
+    "Plot a three-phase voltage waveform with 120° phase shift annotations",
+    "Draw a field-oriented control rotating d-q phasor diagram"
+  ]
+}

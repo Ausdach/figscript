@@ -119,6 +119,25 @@ describe('Cloudflare Worker', () => {
     expect((await call('/', { method: 'DELETE' })).status).toBe(405);
     expect((await call('/nope')).status).toBe(404);
   });
+  it('serves remote MCP over Streamable HTTP at /mcp', async () => {
+    expect((await call('/mcp', { method: 'OPTIONS' })).status).toBe(204);
+    const rpc = (body: object) => call('/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify(body),
+    });
+    const init = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '1' } } });
+    expect(init.status).toBe(200);
+    expect(init.headers.get('access-control-allow-origin')).toBe('*');
+    const list = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
+    expect(list.status).toBe(200);
+    const listText = await list.text();
+    expect(listText).toContain('render_figure');
+    expect(listText).toContain('figure_syntax');
+    const draw = await rpc({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'render_figure', arguments: { figure: GOOD } } });
+    expect(draw.status).toBe(200);
+    expect(await draw.text()).toContain('drawn without mistakes');
+  });
 });
 
 describe('MCP server for Copilot', () => {

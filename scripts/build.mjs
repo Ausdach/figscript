@@ -31,7 +31,7 @@ writeFileSync('dist/figscript.min.js', browser);
 mkdirSync('dist/pages', { recursive: true });
 writeFileSync('dist/pages/index.html', playground);
 writeFileSync('dist/pages/figscript.min.js', browser);
-await build({ ...common, entryPoints: ['src/app/worker.ts'], format: 'esm', platform: 'browser', outfile: 'dist/worker.mjs', plugins: [embed] });
+await build({ ...common, entryPoints: ['src/app/worker.ts'], format: 'esm', platform: 'browser', conditions: ['workerd', 'browser', 'import'], outfile: 'dist/worker.mjs', plugins: [embed], loader: { '.md': 'text' } });
 await build({ ...common, minify: false, entryPoints: ['src/core/index.ts'], format: 'esm', platform: 'neutral', outfile: 'dist/figscript.mjs' });
 await build({ ...common, minify: false, entryPoints: ['src/core/index.ts'], format: 'cjs', platform: 'neutral', outfile: 'dist/figscript.cjs' });
 const inputs = Object.keys((await build({ ...common, entryPoints: ['src/app/view.ts'], format: 'esm', write: false, metafile: true })).metafile.inputs);

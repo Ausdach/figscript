@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "figscript": {
+      "serverUrl": "https://figscript.ausdach.workers.dev/mcp"
+    }
+  }
+}
