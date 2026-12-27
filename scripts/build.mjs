@@ -15,7 +15,10 @@ const browser = await inline('src/app/browser.ts', { format: 'iife', globalName:
 const viewJs = await inline('src/app/view.ts', { format: 'esm', platform: 'browser' });
 const view = readFileSync('src/app/view.html', 'utf8').replace('/*VIEW*/', () => safe(viewJs));
 const examples = Object.fromEntries(readdirSync('examples').filter((f) => f.endsWith('.fig')).sort().map((f) => [f.slice(0, -4), readFileSync(`examples/${f}`, 'utf8')]));
-const playground = readFileSync('src/app/playground.html', 'utf8').replace('/*EXAMPLES*/{}', () => JSON.stringify(examples).replace(/</g, '\\u003c'));
+const quick = readFileSync('src/app/quick.md', 'utf8');
+const playground = readFileSync('src/app/playground.html', 'utf8')
+  .replace('/*EXAMPLES*/{}', () => JSON.stringify(examples).replace(/</g, '\\u003c'))
+  .replace('/*QUICK*/""', () => JSON.stringify(quick).replace(/</g, '\\u003c'));
 
 const embed = {
   name: 'embed',

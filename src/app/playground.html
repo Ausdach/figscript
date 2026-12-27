@@ -9,9 +9,21 @@
 @media (prefers-color-scheme: dark) { :root { --bg: #191919; --ink: #efefef; --muted: #a6a6a6; --line: #3a3a3a; --field: #222; --bad: #f2938c; } }
 * { box-sizing: border-box; }
 body { margin: 0; height: 100vh; display: grid; grid-template: auto 1fr / minmax(300px, 40%) 1fr; font: 14px system-ui, sans-serif; background: var(--bg); color: var(--ink); }
-header { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); }
 h1 { font-size: 15px; margin: 0 auto 0 0; }
-button, select { font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+h1 a { color: inherit; text-decoration: none; }
+h1 a:hover { text-decoration: underline; }
+.nav { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+.nav a { color: var(--muted); text-decoration: none; }
+.nav a:hover { color: var(--ink); text-decoration: underline; }
+button, select { font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+dialog { max-width: min(760px, 92vw); max-height: 82vh; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+.dlg-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); }
+.dlg-head strong { margin-right: auto; font-size: 14px; }
+.dlg-head a { color: var(--muted); font-size: 13px; text-decoration: none; }
+.dlg-head a:hover { color: var(--ink); text-decoration: underline; }
+#guide-body { margin: 0; padding: 14px; overflow: auto; white-space: pre-wrap; font: 12.5px/1.55 ui-monospace, Consolas, monospace; color: var(--ink); }
 .left { display: grid; grid-template-rows: 1fr auto; border-right: 1px solid var(--line); min-height: 0; }
 textarea { width: 100%; height: 100%; border: 0; resize: none; padding: 14px; font: 13px/1.55 ui-monospace, Consolas, monospace; background: var(--field); color: var(--ink); }
 #issues { margin: 0; padding: 10px 14px; color: var(--bad); white-space: pre-wrap; max-height: 30vh; overflow: auto; border-top: 1px solid var(--line); font-size: 13px; }
@@ -21,13 +33,36 @@ textarea { width: 100%; height: 100%; border: 0; resize: none; padding: 14px; fo
 </style>
 </head>
 <body>
-<header><h1>figscript</h1><select id="example" aria-label="Load an example"></select><button id="save">Save SVG</button></header>
+<header>
+  <h1><a href="https://github.com/Ausdach/figscript" target="_blank" rel="noopener">figscript</a></h1>
+  <nav class="nav" aria-label="Links">
+    <a href="https://github.com/Ausdach/figscript/blob/main/docs/syntax.md" target="_blank" rel="noopener">Syntax Guide</a>
+    <a href="https://github.com/Ausdach/figscript" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button id="help" type="button">Quick Reference</button>
+  <select id="example" aria-label="Load an example"></select>
+  <button id="save" type="button">Save SVG</button>
+</header>
 <div class="left"><textarea id="code" spellcheck="false" aria-label="Figure text"></textarea><pre id="issues" role="status"></pre></div>
 <main id="out"></main>
+<dialog id="guide" aria-label="figscript quick reference">
+  <div class="dlg-head">
+    <strong>figscript Quick Reference</strong>
+    <a href="https://github.com/Ausdach/figscript/blob/main/docs/syntax.md" target="_blank" rel="noopener">Full Syntax Guide ↗</a>
+    <a href="https://github.com/Ausdach/figscript" target="_blank" rel="noopener">GitHub ↗</a>
+    <button id="close-guide" type="button">Close</button>
+  </div>
+  <pre id="guide-body"></pre>
+</dialog>
 <script src="./figscript.min.js" data-manual></script>
 <script>
 const examples = /*EXAMPLES*/{};
+const quickRef = /*QUICK*/"";
 const $ = (id) => document.getElementById(id), code = $('code'), dark = matchMedia('(prefers-color-scheme: dark)');
+$('guide-body').textContent = quickRef;
+$('help').addEventListener('click', () => $('guide').showModal());
+$('close-guide').addEventListener('click', () => $('guide').close());
+$('guide').addEventListener('click', (e) => { if (e.target === $('guide')) $('guide').close(); });
 for (const n of Object.keys(examples)) $('example').add(new Option(n));
 const update = () => {
   const issues = figscript.check(code.value);
